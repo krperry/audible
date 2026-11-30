@@ -341,7 +341,8 @@ async function initAubibleLibraryMiner(){
             critic_summary: cn(doc,'productCriticsSummary')?.[0]?.innerText?.trim()?.replace(/Critic Reviews\s*/,'')?.replace(/([\n\r\s]+|)©.+/,'')?.replace(/[\n\r]+(\s+|)/g,' / ')?.replace(/\t/g,' ')?.replace(/"/g,"'"),
         })
     }
-    function tryFloat(d){ try{ return parseFloat(d) } catch(err) {return d }}
+    // undefined (dropped by cleanObject) instead of NaN when there is no number.
+    function tryFloat(d){ const n = parseFloat(d); return Number.isNaN(n) ? undefined : n; }
 
     async function getAudibleLibraryPage(page){
         const doc = await fetchDoc(`https://www.audible.com/library/titles?ref=a_library_t_c6_pageNum_${page}&pageSize=50&page=${page+1}`);
