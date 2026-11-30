@@ -1,13 +1,10 @@
 async function initAubibleLibraryMiner(){
-    var reg = (o, n) => o ? o[n] : '';
     var cn = (o, s) => o ? o.getElementsByClassName(s) : '';
     var tn = (o, s) => o ? o.getElementsByTagName(s) : '';
-    var gi = (o, s) => o ? o.getElementById(s) : '';
     var rando = (n) => Math.round(Math.random() * n);
     var delay = (ms) => new Promise(res => setTimeout(res, ms));
     var ele = (t) => document.createElement(t);
     var attr = (o, k, v) => o.setAttribute(k, v);
-    const a = (l, r) => r.forEach(a => attr(l, a[0], a[1]));
 
     var ul_card_class = 'bc-list bc-list-nostyle';
     var title_class = 'bc-size-headline3';
@@ -89,30 +86,19 @@ async function initAubibleLibraryMiner(){
             var file = new Blob([data], {
                 type: 'text/tab-separated-values;charset=utf-8'
             });
-            if (window.navigator.msSaveOrOpenBlob) {
-                window.navigator.msSaveOrOpenBlob(file, filename);
-            } else {
-                var a = document.createElement('a'),
-                url = URL.createObjectURL(file);
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => {
+            var a = document.createElement('a'),
+            url = URL.createObjectURL(file);
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
                 document.body.removeChild(a);
-                window.URL.revokeObjectURL(url);
-                }, 10);
-            }
+                URL.revokeObjectURL(url);
+            }, 10);
         }
         downloadr(table, named_file);
     }
-
-    function parseURIasJSON(url,obj) {
-        if(url.match(/(?<=\?|\&)\S+?(?=\&|$)/g)) url.match(/(?<=\?|\&)\S+?(?=\&|$)/g).map(r=> r ? r.split(/\=/) : [[]]).forEach(r=> obj[r[0]] = r[1])
-        return obj;
-    }
-
-
 
     // Accessible progress overlay: a named region with a heading, visible
     // status text on a dark background, a real progressbar, a polite live
@@ -310,8 +296,8 @@ async function initAubibleLibraryMiner(){
         }
     }
     function lengthOfBookInMinutes(s){
-        var mins = reg(/\d+(?=\smin)/.exec(s),0) ? parseInt(reg(/\d+(?=\smin)/.exec(s),0)) : 0;
-        var hours =  reg(/\d+(?=\shrs)/.exec(s),0) ? (parseInt(reg(/\d+(?=\shrs)/.exec(s),0)) * 60) : 0;
+        var mins = parseInt(/\d+(?=\smin)/.exec(s)?.[0]) || 0;
+        var hours = (parseInt(/\d+(?=\shrs)/.exec(s)?.[0]) || 0) * 60;
         return hours + mins;
     }
 
@@ -466,7 +452,7 @@ async function initAubibleLibraryMiner(){
         function unqKey(array,key){  var q = [];  var map = new Map();  for (const item of array) {    if(!map.has(item[key])){        map.set(item[key], true);        q.push(item);    }  }  return q;}
         async function getOrderPageByDate(df,p){
             var doc = await fetchDoc(`${origin}/account/purchase-history?ref=&tf=orders&df=${df}&ps=40&pn=${p}`);
-            var order_date_sel = Array.from(tn(gi(doc,'ui-it-purchase-history-date-filter'),'option')).map(t=> t.value);
+            var order_date_sel = Array.from(tn(doc.getElementById('ui-it-purchase-history-date-filter'),'option')).map(t=> t.value);
             var pages = Array.from(tn(cn(doc,'purchase-history-pagination-wrapper')?.[0],'a'))?.map(r=> /&pn=(\d+)/.exec(r.href)?.[1]);
             var titles = Array.from(tn(tn(doc,'tbody')?.[0],'tr')).map(tr=> {
                 let purchase_date = cn(tr,'ui-it-purchasehistory-item-purchasedate')?.[0]?.innerText?.trim();
