@@ -30,6 +30,8 @@ async function initAubibleLibraryMiner(){
         return r; 
         }
         }, {});
+    // Use the Audible site the script is run on (audible.co.uk, .de, ...).
+    const origin = /(^|\.)audible\./.test(location.hostname) ? location.origin : 'https://www.audible.com';
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
     // Identify a title by its ASIN (the 10-character product ID in the URL),
     // so library and purchase rows match whatever URL format Audible links
@@ -351,7 +353,7 @@ async function initAubibleLibraryMiner(){
     function tryFloat(d){ const n = parseFloat(d); return Number.isNaN(n) ? undefined : n; }
 
     async function getAudibleLibraryPage(page){
-        const doc = await fetchDoc(`https://www.audible.com/library/titles?ref=a_library_t_c6_pageNum_${page}&pageSize=50&page=${page+1}`);
+        const doc = await fetchDoc(`${origin}/library/titles?ref=a_library_t_c6_pageNum_${page}&pageSize=50&page=${page+1}`);
         return parseLibraryPage(doc);
     }
     
@@ -373,7 +375,7 @@ async function initAubibleLibraryMiner(){
 
     async function loopThroughtAudibleLibrary(){
         exportUI.phase('Retrieving titles', 'Retrieving the list of titles in your library.');
-        const doc = await fetchDoc(`https://www.audible.com/library/titles?ref=a_library_t_c6_pageNum_0&pageSize=50&page=1`)
+        const doc = await fetchDoc(`${origin}/library/titles?ref=a_library_t_c6_pageNum_0&pageSize=50&page=1`)
         const page_size_select = doc.getElementsByName('pageSize')[0];
         if (!page_size_select) throw new Error('Could not find your library on the page. Audible may have changed its layout.');
         const page_size = parseInt(Array.from(page_size_select.getElementsByTagName('option')).filter(r=> r && r.selected)[0]?.value) || 50;
@@ -463,7 +465,7 @@ async function initAubibleLibraryMiner(){
         var delay = (ms) => new Promise(res => setTimeout(res, ms));
         function unqKey(array,key){  var q = [];  var map = new Map();  for (const item of array) {    if(!map.has(item[key])){        map.set(item[key], true);        q.push(item);    }  }  return q;}
         async function getOrderPageByDate(df,p){
-            var doc = await fetchDoc(`https://www.audible.com/account/purchase-history?ref=&tf=orders&df=${df}&ps=40&pn=${p}`);
+            var doc = await fetchDoc(`${origin}/account/purchase-history?ref=&tf=orders&df=${df}&ps=40&pn=${p}`);
             var order_date_sel = Array.from(tn(gi(doc,'ui-it-purchase-history-date-filter'),'option')).map(t=> t.value);
             var pages = Array.from(tn(cn(doc,'purchase-history-pagination-wrapper')?.[0],'a'))?.map(r=> /&pn=(\d+)/.exec(r.href)?.[1]);
             var titles = Array.from(tn(tn(doc,'tbody')?.[0],'tr')).map(tr=> {
@@ -516,7 +518,7 @@ async function initAubibleLibraryMiner(){
             // Ask before leaving the page instead of navigating away.
             exportUI.fail('You appear to be signed out of Audible. Sign in, then run the script again.', [{
                 label: 'Open sign-in page',
-                onClick: () => window.open('https://www.audible.com/account/purchase-history', '_self'),
+                onClick: () => window.open(`${origin}/account/purchase-history`, '_self'),
             }]);
         } else {
             exportUI.fail(`Something went wrong: ${err.message}`);
