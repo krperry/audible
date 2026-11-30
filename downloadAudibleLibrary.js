@@ -469,7 +469,10 @@ async function initAubibleLibraryMiner(){
         }
         let last_year = Math.min(...titles.map(t=> /^\d{4}/.exec(t.purchase_date)?.[0]).filter(t=> t).map(t=> parseInt(t)));
 
-        let years_loop = first_page.order_date_sel.slice(first_page.order_date_sel.indexOf(last_year.toString()),20);
+        // Year options from the date filter (skip "last_90_days" etc.). With no
+        // purchases in the last 365 days, last_year is Infinity, so check every year.
+        const year_opts = first_page.order_date_sel.filter(v=> /^\d{4}$/.test(v));
+        let years_loop = Number.isFinite(last_year) ? year_opts.filter(v=> parseInt(v) <= last_year) : year_opts;
         await delay(rando(333)+666);
 
         for(let y=0; y<years_loop.length && !exportUI.cancelled; y++){
