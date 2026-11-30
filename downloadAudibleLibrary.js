@@ -476,7 +476,7 @@ async function initAubibleLibraryMiner(){
         await delay(rando(333)+666);
 
         for(let y=0; y<years_loop.length && !exportUI.cancelled; y++){
-            exportUI.progress('Retrieving purchase history', y, years_loop.length, '', `Now: ${years_loop[y]} purchases.`);
+            exportUI.progress('Retrieving purchase history', y + 1, years_loop.length, '', `Now: ${years_loop[y]} purchases.`);
             let page = await getOrderPageByDate(years_loop[y],1);
             page?.titles?.forEach(title=> titles.push(title));
             for(let i=0; i<page.pages.length && !exportUI.cancelled; i++){
