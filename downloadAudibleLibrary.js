@@ -477,11 +477,13 @@ async function initAubibleLibraryMiner(){
                     purchase_date: purchase_date ? dateString(purchase_date) : purchase_date,
                 }
             }).filter(r=> r.title && r.author);
-            return {titles: titles,order_date_sel:order_date_sel,pages:pages?.length ? unqHsh(pages,{}): []};
+            // Page 1 is always fetched first, so leave it out of the page list.
+            return {titles: titles,order_date_sel:order_date_sel,pages:unqHsh(pages.filter(n=> n && n !== '1'),{})};
         }
         var first_page = await getOrderPageByDate('last_365_days',1);
         var titles = first_page.titles
         for(let i=0; i<first_page.pages.length && !exportUI.cancelled; i++){
+            await delay(rando(333)+666);
             let next_page = await getOrderPageByDate('last_365_days',first_page.pages[i]);
             next_page?.titles?.forEach(title=> titles.push(title));
         }
@@ -499,6 +501,7 @@ async function initAubibleLibraryMiner(){
             page?.titles?.forEach(title=> titles.push(title));
             for(let i=0; i<page.pages.length && !exportUI.cancelled; i++){
                 exportUI.show(`Retrieving purchase history. Now: ${years_loop[y]} purchases, page ${page.pages[i]}.`);
+                await delay(rando(333)+666);
                 let next_page = await getOrderPageByDate(years_loop[y],page.pages[i]);
                 next_page?.titles?.forEach(title=> titles.push(title));
             }
