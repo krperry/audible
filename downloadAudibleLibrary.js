@@ -31,6 +31,11 @@ async function initAubibleLibraryMiner(){
         }
         }, {});
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    // Identify a title by its ASIN (the 10-character product ID in the URL),
+    // so library and purchase rows match whatever URL format Audible links
+    // with. Falls back to the URL, then title and author.
+    const asinOf = (url) => /\/([A-Z0-9]{10})(?=[/?#]|$)/.exec(url || '')?.[1];
+    const titleKey = (r) => asinOf(r.url) || r.url || `${r.title}|${r.author}`;
 
     // Readable column headers for the TSV, so spreadsheets read well with a
     // screen reader. Unknown keys fall back to "Title Case" of the key.
@@ -382,7 +387,7 @@ async function initAubibleLibraryMiner(){
             await delay(111);
             if(cards){
                 cards.forEach(card=> {
-                if( contain_arr.every(itm=> itm.url != card.url) ) contain_arr.push(card)
+                if( contain_arr.every(itm=> titleKey(itm) != titleKey(card)) ) contain_arr.push(card)
                 });
                 if(cards.some(card=> card.title == 'Your First Listen')) break;
             }
@@ -420,7 +425,7 @@ async function initAubibleLibraryMiner(){
         const merged_with_orders = library.length
             // Only add the purchase date; the library's title and author are cleaner.
             ? records.map(r => {
-                const purchase_date = order_information.find(o => o.url == r.url)?.purchase_date;
+                const purchase_date = order_information.find(o => titleKey(o) == titleKey(r))?.purchase_date;
                 return purchase_date ? { ...r, purchase_date } : r;
             })
             : records;
@@ -464,7 +469,7 @@ async function initAubibleLibraryMiner(){
             var titles = Array.from(tn(tn(doc,'tbody')?.[0],'tr')).map(tr=> {
                 let purchase_date = cn(tr,'ui-it-purchasehistory-item-purchasedate')?.[0]?.innerText?.trim();
                 return {
-                    url: /.+?(?=\?)/.exec(tn(tr,'a')?.[0]?.href)?.[0],
+                    url: tn(tr,'a')?.[0]?.href?.replace(/[?#].*/,''),
                     title: /.+(?=[\s\n]+By:)/.exec(cn(tr,'ui-it-purchasehistory-item-title')?.[0]?.innerText)?.[0],
                     author: /(?<=[\s\n]+By: ).+/.exec(cn(tr,'ui-it-purchasehistory-item-title')?.[0]?.innerText)?.[0],
                     purchase_date: purchase_date ? dateString(purchase_date) : purchase_date,
@@ -497,7 +502,7 @@ async function initAubibleLibraryMiner(){
             }
             await delay(rando(333)+666);
         }
-        return unqKey(titles,'url');
+        return unqKey(titles.map(t=> ({...t, key: titleKey(t)})),'key').map(({key, ...t})=> t);
     }
 
     exportUI.create();
