@@ -3,6 +3,7 @@ async function initAubibleLibraryMiner(){
     var tn = (o, s) => o ? o.getElementsByTagName(s) : '';
     var rando = (n) => Math.round(Math.random() * n);
     var delay = (ms) => new Promise(res => setTimeout(res, ms));
+    const unqHsh = (a, o) => a.filter(i => o.hasOwnProperty(i) ? false : (o[i] = true));
     var ele = (t) => document.createElement(t);
     var attr = (o, k, v) => o.setAttribute(k, v);
 
@@ -67,7 +68,6 @@ async function initAubibleLibraryMiner(){
         // Collapse tabs and line breaks to plain spaces (no "↵" or "<br>"
         // for screen readers to read out).
         const tsvReady = (s) => s ? s.replace(/\t/g, ' ').replace(/\s*[\r\n]+\s*/g, ' ').replace(/"/g, "'") : s;
-        const unqHsh = (a, o) => a.filter(i => o.hasOwnProperty(i) ? false : (o[i] = true));
         const str = (v) => {
             if (v === null || v === undefined) return '';
             if (typeof v === 'boolean') return v ? 'Yes' : 'No';
@@ -446,9 +446,6 @@ async function initAubibleLibraryMiner(){
 
     async function getAllOrders(){
         exportUI.phase('Retrieving purchase history', `Retrieving last year's purchases.`);
-        var unqHsh = (a,o) => a.filter(i=> o.hasOwnProperty(i) ? false : (o[i] = true));
-        var rando = (n) => Math.round(Math.random() * n);
-        var delay = (ms) => new Promise(res => setTimeout(res, ms));
         function unqKey(array,key){  var q = [];  var map = new Map();  for (const item of array) {    if(!map.has(item[key])){        map.set(item[key], true);        q.push(item);    }  }  return q;}
         async function getOrderPageByDate(df,p){
             var doc = await fetchDoc(`${origin}/account/purchase-history?ref=&tf=orders&df=${df}&ps=40&pn=${p}`);
