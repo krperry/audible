@@ -297,7 +297,7 @@ async function initAubibleLibraryMiner(){
     }
     function lengthOfBookInMinutes(s){
         var mins = parseInt(/\d+(?=\smin)/.exec(s)?.[0]) || 0;
-        var hours = (parseInt(/\d+(?=\shrs)/.exec(s)?.[0]) || 0) * 60;
+        var hours = (parseInt(/\d+(?=\shrs?\b)/.exec(s)?.[0]) || 0) * 60;
         return hours + mins;
     }
 
