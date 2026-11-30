@@ -1,4 +1,4 @@
-async function initAubibleLibraryMiner(){
+async function initAudibleLibraryMiner(){
     var cn = (o, s) => o ? o.getElementsByClassName(s) : '';
     var tn = (o, s) => o ? o.getElementsByTagName(s) : '';
     var rando = (n) => Math.round(Math.random() * n);
@@ -359,7 +359,7 @@ async function initAubibleLibraryMiner(){
         }) : [];
     }
 
-    async function loopThroughtAudibleLibrary(){
+    async function loopThroughAudibleLibrary(){
         exportUI.phase('Retrieving titles', 'Retrieving the list of titles in your library.');
         const doc = await fetchDoc(`${origin}/library/titles?ref=a_library_t_c6_pageNum_0&pageSize=50&page=1`)
         const page_size_select = doc.getElementsByName('pageSize')[0];
@@ -387,7 +387,7 @@ async function initAubibleLibraryMiner(){
     }
 
     async function enrichLibraryInformation(order_information){
-        const library = exportUI.cancelled ? [] : await loopThroughtAudibleLibrary();
+        const library = exportUI.cancelled ? [] : await loopThroughAudibleLibrary();
         const detailed = [];
         let failed = 0;
         const total_results = library.length;
@@ -514,4 +514,4 @@ async function initAubibleLibraryMiner(){
         }
     }
 }
-initAubibleLibraryMiner()
+initAudibleLibraryMiner()
