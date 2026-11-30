@@ -278,7 +278,12 @@ async function initAubibleLibraryMiner(){
             err.signedOut = true;
             throw err;
         }
-        if (!res.ok) throw new Error(`Audible returned error ${res.status} for ${url}.`);
+        if (!res.ok) {
+            // Keep the URL out of the spoken message; it is logged with the error.
+            const err = new Error(`Audible returned error ${res.status}.`);
+            err.url = url;
+            throw err;
+        }
         return doc;
     }
 
@@ -495,7 +500,7 @@ async function initAubibleLibraryMiner(){
         await enrichLibraryInformation(order_information);
     }
     catch(err){
-        console.error(err);
+        console.error(err, err.url || '');
         if (err.signedOut) {
             // Ask before leaving the page instead of navigating away.
             exportUI.fail('You appear to be signed out of Audible. Sign in, then run the script again.', [{
