@@ -370,12 +370,14 @@ async function initAubibleLibraryMiner(){
         const num_titles = (page_size*num_pages);
         const total_results = Math.ceil(num_titles/50);
         const contain_arr = [];
+        const seen = new Set();
         for(let i=0; i<total_results && !exportUI.cancelled; i++){
             const cards = await getAudibleLibraryPage(i);
             await delay(111);
             if(cards){
                 cards.forEach(card=> {
-                if( contain_arr.every(itm=> titleKey(itm) != titleKey(card)) ) contain_arr.push(card)
+                const key = titleKey(card);
+                if (!seen.has(key)) { seen.add(key); contain_arr.push(card); }
                 });
                 if(cards.some(card=> card.title == 'Your First Listen')) break;
             }
@@ -410,10 +412,11 @@ async function initAubibleLibraryMiner(){
         // Titles not yet detailed (if cancelled) keep their basic info. If
         // nothing from the library was collected, fall back to purchases.
         const records = library.length ? library.map((item, i) => detailed[i] || item) : order_information;
+        const purchase_dates = new Map(order_information.map(o => [titleKey(o), o.purchase_date]));
         const merged_with_orders = library.length
             // Only add the purchase date; the library's title and author are cleaner.
             ? records.map(r => {
-                const purchase_date = order_information.find(o => titleKey(o) == titleKey(r))?.purchase_date;
+                const purchase_date = purchase_dates.get(titleKey(r));
                 return purchase_date ? { ...r, purchase_date } : r;
             })
             : records;
@@ -446,7 +449,6 @@ async function initAubibleLibraryMiner(){
 
     async function getAllOrders(){
         exportUI.phase('Retrieving purchase history', `Retrieving last year's purchases.`);
-        function unqKey(array,key){  var q = [];  var map = new Map();  for (const item of array) {    if(!map.has(item[key])){        map.set(item[key], true);        q.push(item);    }  }  return q;}
         async function getOrderPageByDate(df,p){
             var doc = await fetchDoc(`${origin}/account/purchase-history?ref=&tf=orders&df=${df}&ps=40&pn=${p}`);
             var order_date_sel = Array.from(tn(doc.getElementById('ui-it-purchase-history-date-filter'),'option')).map(t=> t.value);
@@ -490,7 +492,8 @@ async function initAubibleLibraryMiner(){
             }
             await delay(rando(333)+666);
         }
-        return unqKey(titles.map(t=> ({...t, key: titleKey(t)})),'key').map(({key, ...t})=> t);
+        const seen = new Set();
+        return titles.filter(t=> { const key = titleKey(t); return seen.has(key) ? false : seen.add(key); });
     }
 
     exportUI.create();
