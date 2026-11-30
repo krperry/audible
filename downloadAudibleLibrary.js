@@ -418,7 +418,11 @@ async function initAubibleLibraryMiner(){
         // nothing from the library was collected, fall back to purchases.
         const records = library.length ? library.map((item, i) => detailed[i] || item) : order_information;
         const merged_with_orders = library.length
-            ? records.map(r => ({ ...r, ...(order_information.find(o => o.url == r.url) || {}) }))
+            // Only add the purchase date; the library's title and author are cleaner.
+            ? records.map(r => {
+                const purchase_date = order_information.find(o => o.url == r.url)?.purchase_date;
+                return purchase_date ? { ...r, purchase_date } : r;
+            })
             : records;
         const filename = 'audible_export_' + new Date().getTime() + '.tsv';
         const fail_note = failed
